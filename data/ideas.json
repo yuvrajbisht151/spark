@@ -1,0 +1,342 @@
+{
+  "ideas": [
+    {
+      "id": "1",
+      "title": "Campus Connect",
+      "description": "A platform connecting students across universities for collaborative projects and knowledge sharing. Features include project matching, skill-based networking, and virtual study rooms.",
+      "category": "Education",
+      "studentName": "Aditya R.",
+      "upvotes": 156,
+      "stage": "new",
+      "discussionCount": 13,
+      "hasUpvoted": false,
+      "createdAt": "2024-04-01"
+    },
+    {
+      "id": "2",
+      "title": "HealthBuddy",
+      "description": "Mental health support app for students with anonymous peer counseling, mood tracking, and guided meditation sessions tailored for academic stress.",
+      "category": "Health",
+      "studentName": "Sneha P.",
+      "upvotes": 203,
+      "stage": "new",
+      "discussionCount": 28,
+      "hasUpvoted": false,
+      "createdAt": "2024-04-02"
+    },
+    {
+      "id": "3",
+      "title": "QuickSplit",
+      "description": "Smart expense splitting app for hostels and shared accommodations. Automatically tracks shared expenses and settles dues using UPI.",
+      "category": "FinTech",
+      "studentName": "Vikram T.",
+      "upvotes": 178,
+      "stage": "new",
+      "discussionCount": 15,
+      "hasUpvoted": false,
+      "createdAt": "2024-04-03"
+    },
+    {
+      "id": "4",
+      "title": "EcoTrack",
+      "description": "Campus sustainability tracker that gamifies eco-friendly actions. Students earn points for reducing waste, using public transport, and energy saving.",
+      "category": "Sustainability",
+      "studentName": "Meera J.",
+      "upvotes": 145,
+      "stage": "new",
+      "discussionCount": 9,
+      "hasUpvoted": false,
+      "createdAt": "2024-04-04"
+    },
+    {
+      "id": "5",
+      "title": "SkillSwap",
+      "description": "Peer-to-peer skill exchange platform where students can teach and learn skills from each other, from coding to music to languages.",
+      "category": "Education",
+      "studentName": "Arjun D.",
+      "upvotes": 267,
+      "stage": "validated",
+      "mentorName": "Prof. Krishnan",
+      "discussionCount": 45,
+      "hasUpvoted": false,
+      "createdAt": "2024-03-15"
+    },
+    {
+      "id": "6",
+      "title": "FoodRescue",
+      "description": "App connecting mess halls and canteens with students to reduce food waste. Surplus food is offered at discounted prices before closing time.",
+      "category": "Sustainability",
+      "studentName": "Kavya N.",
+      "upvotes": 312,
+      "stage": "validated",
+      "mentorName": "Ms. Gupta",
+      "discussionCount": 52,
+      "hasUpvoted": false,
+      "createdAt": "2024-03-10"
+    },
+    {
+      "id": "7",
+      "title": "JobReady",
+      "description": "AI-powered interview preparation platform with mock interviews, resume analysis, and personalized improvement suggestions.",
+      "category": "Technology",
+      "studentName": "Rohan S.",
+      "upvotes": 234,
+      "stage": "validated",
+      "mentorName": "Mr. Iyer",
+      "discussionCount": 38,
+      "hasUpvoted": false,
+      "createdAt": "2024-03-05"
+    },
+    {
+      "id": "8",
+      "title": "SafeWalk",
+      "description": "Student safety app with real-time location sharing, emergency SOS, and safe route suggestions for late-night campus travel.",
+      "category": "Health",
+      "studentName": "Divya L.",
+      "upvotes": 389,
+      "stage": "funded",
+      "mentorName": "Dr. Reddy",
+      "fundingAmount": "50,000",
+      "investorName": "Campus Angels",
+      "discussionCount": 67,
+      "hasUpvoted": false,
+      "createdAt": "2024-02-01",
+      "fundingStats": {
+        "received": 50000,
+        "goal": 200000,
+        "mau": 12500,
+        "mauTrend": "up",
+        "revenue": "2,50,000",
+        "teamSize": 5,
+        "milestonesCompleted": 3,
+        "totalMilestones": 5,
+        "timeline": [
+          {
+            "stage": "Idea Submitted",
+            "date": "Jan 2024",
+            "completed": true
+          },
+          {
+            "stage": "Validated",
+            "date": "Mar 2024",
+            "completed": true
+          },
+          {
+            "stage": "Funded",
+            "date": "May 2024",
+            "completed": true
+          },
+          {
+            "stage": "Launched",
+            "date": "Jul 2024",
+            "completed": false
+          }
+        ],
+        "latestUpdate": {
+          "text": "Successfully onboarded 50 new campus ambassadors across 10 universities. Beta testing phase completing next week with 98% positive feedback.",
+          "date": "2 days ago"
+        },
+        "growthData": [
+          {
+            "month": "Jan",
+            "value": 1200
+          },
+          {
+            "month": "Feb",
+            "value": 2800
+          },
+          {
+            "month": "Mar",
+            "value": 4500
+          },
+          {
+            "month": "Apr",
+            "value": 7200
+          },
+          {
+            "month": "May",
+            "value": 9800
+          },
+          {
+            "month": "Jun",
+            "value": 12500
+          }
+        ]
+      }
+    },
+    {
+      "id": "9",
+      "title": "StudyPay",
+      "description": "Micro-scholarship platform where students can earn money by completing educational challenges and helping juniors with coursework.",
+      "category": "FinTech",
+      "studentName": "Karthik B.",
+      "upvotes": 445,
+      "stage": "funded",
+      "mentorName": "Mr. Venkat",
+      "fundingAmount": "75,000",
+      "investorName": "EduVentures",
+      "discussionCount": 89,
+      "hasUpvoted": false,
+      "createdAt": "2024-01-15",
+      "fundingStats": {
+        "received": 75000,
+        "goal": 200000,
+        "mau": 18500,
+        "mauTrend": "up",
+        "revenue": "4,20,000",
+        "teamSize": 7,
+        "milestonesCompleted": 4,
+        "totalMilestones": 5,
+        "timeline": [
+          {
+            "stage": "Idea Submitted",
+            "date": "Nov 2023",
+            "completed": true
+          },
+          {
+            "stage": "Validated",
+            "date": "Jan 2024",
+            "completed": true
+          },
+          {
+            "stage": "Funded",
+            "date": "Mar 2024",
+            "completed": true
+          },
+          {
+            "stage": "Launched",
+            "date": "May 2024",
+            "completed": true
+          }
+        ],
+        "latestUpdate": {
+          "text": "Crossed 18,000 monthly active users milestone. Partnership with 3 major universities confirmed for next semester rollout.",
+          "date": "1 week ago"
+        },
+        "growthData": [
+          {
+            "month": "Jan",
+            "value": 3000
+          },
+          {
+            "month": "Feb",
+            "value": 6500
+          },
+          {
+            "month": "Mar",
+            "value": 9200
+          },
+          {
+            "month": "Apr",
+            "value": 13000
+          },
+          {
+            "month": "May",
+            "value": 16000
+          },
+          {
+            "month": "Jun",
+            "value": 18500
+          }
+        ]
+      }
+    },
+    {
+      "id": "10",
+      "title": "LocalBiz",
+      "description": "Platform connecting local small businesses with student interns for real-world experience and affordable talent for businesses.",
+      "category": "Business",
+      "studentName": "Nisha A.",
+      "upvotes": 523,
+      "stage": "funded",
+      "mentorName": "Mrs. Patel",
+      "fundingAmount": "1,00,000",
+      "investorName": "StartUp India",
+      "discussionCount": 112,
+      "hasUpvoted": false,
+      "createdAt": "2024-01-01",
+      "fundingStats": {
+        "received": 100000,
+        "goal": 200000,
+        "mau": 25000,
+        "mauTrend": "up",
+        "revenue": "8,50,000",
+        "teamSize": 10,
+        "milestonesCompleted": 4,
+        "totalMilestones": 5,
+        "timeline": [
+          {
+            "stage": "Idea Submitted",
+            "date": "Oct 2023",
+            "completed": true
+          },
+          {
+            "stage": "Validated",
+            "date": "Dec 2023",
+            "completed": true
+          },
+          {
+            "stage": "Funded",
+            "date": "Feb 2024",
+            "completed": true
+          },
+          {
+            "stage": "Launched",
+            "date": "Apr 2024",
+            "completed": true
+          }
+        ],
+        "latestUpdate": {
+          "text": "Revenue crossed ₹8.5 Lakhs this quarter. Expanding to 5 new cities. Series A funding discussions initiated with 2 major VCs.",
+          "date": "3 days ago"
+        },
+        "growthData": [
+          {
+            "month": "Jan",
+            "value": 5000
+          },
+          {
+            "month": "Feb",
+            "value": 9000
+          },
+          {
+            "month": "Mar",
+            "value": 14000
+          },
+          {
+            "month": "Apr",
+            "value": 18000
+          },
+          {
+            "month": "May",
+            "value": 22000
+          },
+          {
+            "month": "Jun",
+            "value": 25000
+          }
+        ]
+      }
+    },
+    {
+      "id": "1775848275632",
+      "title": "spark",
+      "description": "this is platform to submit and review idea",
+      "category": "Education",
+      "tagline": "idea where you can get funding",
+      "problem": "idea at intial stage does not get good support ot grow",
+      "audience": "18-38",
+      "ideaStage": "idea",
+      "studentName": "You",
+      "upvotes": 0,
+      "stage": "new",
+      "discussionCount": 0,
+      "hasUpvoted": false,
+      "hasPatent": false,
+      "patentNumber": "",
+      "patentStatus": "",
+      "documents": [],
+      "createdAt": "2026-04-10"
+    }
+  ]
+}

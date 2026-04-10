@@ -1,0 +1,130 @@
+{
+  "comments": [
+    {
+      "id": "c1",
+      "ideaId": "1",
+      "userName": "Rahul Kumar",
+      "initials": "RK",
+      "text": "This is a brilliant idea! I have been looking for something like this for my college.",
+      "timestamp": "2 hours ago",
+      "likes": 12,
+      "hasLiked": false,
+      "role": "student"
+    },
+    {
+      "id": "c2",
+      "ideaId": "1",
+      "userName": "Priya Sharma",
+      "initials": "PS",
+      "text": "How would you handle the data privacy aspects? Students might be concerned about sharing their study habits.",
+      "timestamp": "5 hours ago",
+      "likes": 8,
+      "hasLiked": false,
+      "role": "student"
+    },
+    {
+      "id": "c3",
+      "ideaId": "1",
+      "userName": "Amit Patel",
+      "initials": "AP",
+      "text": "Would love to be an early tester. The concept of peer learning is much needed.",
+      "timestamp": "1 day ago",
+      "likes": 5,
+      "hasLiked": false,
+      "role": "student"
+    },
+    {
+      "id": "c4",
+      "ideaId": "2",
+      "userName": "Sneha Roy",
+      "initials": "SR",
+      "text": "Mental health support is so needed on campuses. Great initiative!",
+      "timestamp": "3 hours ago",
+      "likes": 15,
+      "hasLiked": false,
+      "role": "student"
+    },
+    {
+      "id": "c5",
+      "ideaId": "2",
+      "userName": "Vikash M.",
+      "initials": "VM",
+      "text": "Would this work in regional languages too? Many students are not comfortable in English.",
+      "timestamp": "6 hours ago",
+      "likes": 9,
+      "hasLiked": false,
+      "role": "student"
+    },
+    {
+      "id": "c6",
+      "ideaId": "5",
+      "userName": "Divya K.",
+      "initials": "DK",
+      "text": "Already using a similar concept informally in my hostel. A proper platform would be amazing!",
+      "timestamp": "1 hour ago",
+      "likes": 22,
+      "hasLiked": false,
+      "role": "student"
+    },
+    {
+      "id": "c7",
+      "ideaId": "8",
+      "userName": "Ravi S.",
+      "initials": "RS",
+      "text": "This is exactly what our campus needs. Night time safety is a real concern.",
+      "timestamp": "4 hours ago",
+      "likes": 31,
+      "hasLiked": false,
+      "role": "student"
+    },
+    {
+      "id": "c1775848011000",
+      "ideaId": "1",
+      "userName": "You",
+      "initials": "Y",
+      "text": "this is an amazing one",
+      "timestamp": "Just now",
+      "likes": 0,
+      "hasLiked": false,
+      "role": "student"
+    }
+  ],
+  "expertComments": [
+    {
+      "id": "e1",
+      "ideaId": "5",
+      "expertName": "Dr. Ramesh Iyer",
+      "initials": "RI",
+      "designation": "Mentor - IIT Delhi",
+      "feedback": "The idea demonstrates strong market potential. I recommend focusing on the B2B model initially, partnering with educational institutions rather than targeting individual students. This will help with user acquisition costs and build credibility.",
+      "timestamp": "3 days ago"
+    },
+    {
+      "id": "e2",
+      "ideaId": "5",
+      "expertName": "Anita Desai",
+      "initials": "AD",
+      "designation": "VC Investor - Sequoia",
+      "feedback": "Interesting unit economics. The freemium model could work, but ensure the premium features are compelling enough. Consider adding AI-powered analytics as a differentiator.",
+      "timestamp": "1 week ago"
+    },
+    {
+      "id": "e3",
+      "ideaId": "6",
+      "expertName": "Prof. S. Krishnan",
+      "initials": "SK",
+      "designation": "Sustainability Expert - IIMB",
+      "feedback": "Excellent social impact potential. The gamification angle is smart. I suggest partnering with FSSAI for regulatory compliance early on.",
+      "timestamp": "2 days ago"
+    },
+    {
+      "id": "e4",
+      "ideaId": "8",
+      "expertName": "Dr. Meena Reddy",
+      "initials": "MR",
+      "designation": "Mentor - Campus Angels",
+      "feedback": "SafeWalk solves a genuine and urgent problem. The SOS feature needs to integrate with local police APIs for real effectiveness. Strong team execution so far.",
+      "timestamp": "1 day ago"
+    }
+  ]
+}
