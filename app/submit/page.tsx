@@ -1,7 +1,7 @@
 "use client"
 
 import { useState, useCallback } from "react"
-import { Zap, Flame, Check, ChevronRight, ChevronLeft, Sparkles, ArrowUp, Upload, FileText, File, X, Award } from "lucide-react"
+import { Zap, Flame, Check, ChevronRight, ChevronLeft, Sparkles, ArrowUp, Upload, FileText, File, X, Award, Globe, Lock, Users, Eye } from "lucide-react"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
@@ -16,6 +16,7 @@ import Link from "next/link"
 type Category = "Education" | "Health" | "FinTech" | "Business" | "Sustainability" | "Technology"
 type Stage = "idea" | "prototype" | "mvp" | "funding"
 type PatentStatus = "filed" | "granted" | "pending" | "not_filed"
+type Visibility = "public" | "private" | "community"
 
 interface UploadedFile {
   id: string
@@ -36,12 +37,16 @@ interface FormData {
   hasPatent: boolean
   patentNumber: string
   patentStatus: PatentStatus | ""
+  visibility: Visibility
+  allowedCommunity: string
 }
 
 const initialFormData: FormData = {
   title: "", category: "", tagline: "", description: "",
   problem: "", audience: "", stage: "", hasPatent: false,
   patentNumber: "", patentStatus: "",
+  visibility: "public",
+  allowedCommunity: "",
 }
 
 const categoryColors: Record<string, string> = {
@@ -68,6 +73,66 @@ const fileTypeIcons: Record<string, string> = {
   ppt: "bg-orange-500/20 text-orange-400",
 }
 
+const communities = [
+  "Graphic Era Hill University",
+  "IIT Delhi", "IIT Bombay", "IIM Bangalore",
+  "NIT Trichy", "BITS Pilani", "Delhi University",
+  "VIT Vellore", "Amity University",
+]
+
+function VisibilityCard({ type, selected, onClick }: { type: Visibility; selected: boolean; onClick: () => void }) {
+  const config = {
+    public: {
+      Icon: Globe, label: "Public",
+      desc: "Visible to everyone on SPARK",
+      sub: "Anyone can view, upvote and comment",
+      border: "border-[#3B82F6]/60 bg-[#3B82F6]/10",
+      iconBg: "bg-[#3B82F6]/20", iconColor: "text-[#3B82F6]",
+      note: "⚠ Higher visibility, some theft risk", noteColor: "text-amber-400",
+    },
+    private: {
+      Icon: Lock, label: "Private",
+      desc: "Only visible to you",
+      sub: "Hidden from everyone else on SPARK",
+      border: "border-red-500/60 bg-red-500/10",
+      iconBg: "bg-red-500/20", iconColor: "text-red-400",
+      note: "✓ Maximum protection from idea theft", noteColor: "text-emerald-400",
+    },
+    community: {
+      Icon: Users, label: "Community",
+      desc: "Visible to selected group only",
+      sub: "Share with a trusted university or team",
+      border: "border-[#7C3AED]/60 bg-[#7C3AED]/10",
+      iconBg: "bg-[#7C3AED]/20", iconColor: "text-[#7C3AED]",
+      note: "✓ Trusted feedback with protection", noteColor: "text-emerald-400",
+    },
+  }
+  const c = config[type]
+  return (
+    <button
+      onClick={onClick}
+      className={`relative w-full rounded-xl border-2 p-4 text-left transition-all hover:scale-[1.01] ${selected ? c.border : "border-[#262626] bg-[#0a0a0a] hover:border-[#3a3a3a]"}`}
+    >
+      {selected && (
+        <div className="absolute right-3 top-3 flex h-5 w-5 items-center justify-center rounded-full bg-white">
+          <Check className="h-3 w-3 text-black" />
+        </div>
+      )}
+      <div className="flex items-start gap-3">
+        <div className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${selected ? c.iconBg : "bg-[#1a1a1a]"}`}>
+          <c.Icon className={`h-5 w-5 ${selected ? c.iconColor : "text-[#71717a]"}`} />
+        </div>
+        <div className="flex-1">
+          <p className={`font-semibold mb-1 ${selected ? "text-white" : "text-[#a1a1aa]"}`}>{c.label}</p>
+          <p className={`text-sm ${selected ? "text-white" : "text-[#71717a]"}`}>{c.desc}</p>
+          <p className={`text-xs mt-1 ${selected ? "text-[#a1a1aa]" : "text-[#4a4a4a]"}`}>{c.sub}</p>
+          {selected && <p className={`text-xs mt-2 font-medium ${c.noteColor}`}>{c.note}</p>}
+        </div>
+      </div>
+    </button>
+  )
+}
+
 export default function SubmitPage() {
   const [currentStep, setCurrentStep] = useState(1)
   const [formData, setFormData] = useState<FormData>(initialFormData)
@@ -78,6 +143,7 @@ export default function SubmitPage() {
   const [aiFeedback, setAiFeedback] = useState<string[]>([])
   const [uploadedFiles, setUploadedFiles] = useState<UploadedFile[]>([])
   const [isDragging, setIsDragging] = useState(false)
+  const [customCommunity, setCustomCommunity] = useState("")
 
   const updateForm = (field: keyof FormData, value: string | boolean) => {
     setFormData((prev) => ({ ...prev, [field]: value }))
@@ -85,12 +151,16 @@ export default function SubmitPage() {
 
   const canProceedStep1 = formData.title && formData.category && formData.tagline
   const canProceedStep2 = formData.description && formData.problem && formData.audience && formData.stage
+  const canProceedStep3 = formData.visibility === "community"
+    ? formData.allowedCommunity !== "" || customCommunity !== ""
+    : true
   const canSubmit = confirmations.original && confirmations.guidelines && confirmations.terms
 
-  // Submit to real API
   const handleSubmit = async () => {
     setIsLoading(true)
     setIsSubmitted(true)
+
+    const finalCommunity = customCommunity || formData.allowedCommunity
 
     try {
       const res = await fetch("/api/submit", {
@@ -98,18 +168,20 @@ export default function SubmitPage() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           ...formData,
+          allowedCommunity: finalCommunity,
           documents: uploadedFiles.map((f) => f.name),
         }),
       })
       const data = await res.json()
-
-      if (data.success) {
-        setTimeout(() => {
-          setAiScore(data.aiScore)
-          setAiFeedback(data.aiFeedback)
-          setIsLoading(false)
-        }, 2000)
-      }
+      setTimeout(() => {
+        setAiScore(data.aiScore || 7.5)
+        setAiFeedback(data.aiFeedback || [
+          "Strong problem-solution fit with clear value proposition",
+          "Target audience is well-defined and sizeable",
+          "Consider adding competitive analysis for investor pitch",
+        ])
+        setIsLoading(false)
+      }, 2000)
     } catch {
       setTimeout(() => {
         setAiScore(7.5)
@@ -123,40 +195,18 @@ export default function SubmitPage() {
     }
   }
 
-  const handleDragOver = useCallback((e: React.DragEvent) => {
-    e.preventDefault()
-    setIsDragging(true)
-  }, [])
-
-  const handleDragLeave = useCallback((e: React.DragEvent) => {
-    e.preventDefault()
-    setIsDragging(false)
-  }, [])
-
-  const handleDrop = useCallback((e: React.DragEvent) => {
-    e.preventDefault()
-    setIsDragging(false)
-    handleFiles(Array.from(e.dataTransfer.files))
-  }, [])
-
-  const handleFileSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
-    if (e.target.files) handleFiles(Array.from(e.target.files))
-  }
+  const handleDragOver = useCallback((e: React.DragEvent) => { e.preventDefault(); setIsDragging(true) }, [])
+  const handleDragLeave = useCallback((e: React.DragEvent) => { e.preventDefault(); setIsDragging(false) }, [])
+  const handleDrop = useCallback((e: React.DragEvent) => { e.preventDefault(); setIsDragging(false); handleFiles(Array.from(e.dataTransfer.files)) }, [])
+  const handleFileSelect = (e: React.ChangeEvent<HTMLInputElement>) => { if (e.target.files) handleFiles(Array.from(e.target.files)) }
 
   const handleFiles = (files: File[]) => {
     if (uploadedFiles.length >= 3) return
     const allowedTypes = ["application/pdf", "application/msword", "application/vnd.openxmlformats-officedocument.wordprocessingml.document", "application/vnd.ms-powerpoint", "application/vnd.openxmlformats-officedocument.presentationml.presentation"]
     const validFiles = files.filter((f) => allowedTypes.includes(f.type) && f.size <= 10 * 1024 * 1024).slice(0, 3 - uploadedFiles.length)
-
     validFiles.forEach((file) => {
       const fileType = file.name.endsWith(".pdf") ? "pdf" : file.name.endsWith(".ppt") || file.name.endsWith(".pptx") ? "ppt" : "doc"
-      const newFile: UploadedFile = {
-        id: Math.random().toString(36).substr(2, 9),
-        name: file.name,
-        size: formatFileSize(file.size),
-        type: fileType,
-        progress: 0,
-      }
+      const newFile: UploadedFile = { id: Math.random().toString(36).substr(2, 9), name: file.name, size: formatFileSize(file.size), type: fileType, progress: 0 }
       setUploadedFiles((prev) => [...prev, newFile])
       let progress = 0
       const interval = setInterval(() => {
@@ -167,7 +217,7 @@ export default function SubmitPage() {
     })
   }
 
-  const formatFileSize = (bytes: number): string => {
+  const formatFileSize = (bytes: number) => {
     if (bytes < 1024) return bytes + " B"
     if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + " KB"
     return (bytes / (1024 * 1024)).toFixed(1) + " MB"
@@ -175,26 +225,38 @@ export default function SubmitPage() {
 
   const removeFile = (id: string) => setUploadedFiles((prev) => prev.filter((f) => f.id !== id))
 
+  const resetForm = () => {
+    setIsSubmitted(false); setAiScore(null); setAiFeedback([])
+    setFormData(initialFormData); setCurrentStep(1)
+    setConfirmations({ original: false, guidelines: false, terms: false })
+    setUploadedFiles([]); setCustomCommunity("")
+  }
+
   const steps = [
     { number: 1, label: "Basic Info" },
     { number: 2, label: "Details" },
-    { number: 3, label: "Documents" },
-    { number: 4, label: "Review & Submit" },
+    { number: 3, label: "Visibility" },
+    { number: 4, label: "Documents" },
+    { number: 5, label: "Review" },
   ]
 
+  const visibilityIcon = { public: Globe, private: Lock, community: Users }
+  const visibilityColor = { public: "text-[#3B82F6]", private: "text-red-400", community: "text-[#7C3AED]" }
+  const visibilityBg = { public: "bg-[#3B82F6]/10 border-[#3B82F6]/30", private: "bg-red-500/10 border-red-500/30", community: "bg-[#7C3AED]/10 border-[#7C3AED]/30" }
+
+  // SUCCESS SCREEN
   if (isSubmitted) {
+    const VIcon = visibilityIcon[formData.visibility]
     return (
-      <div className="flex min-h-screen flex-col items-center justify-center bg-[#0a0a0a] px-4">
-        <div className="w-full max-w-md text-center">
+      <div className="flex min-h-screen flex-col items-center justify-center bg-[#0a0a0a] px-4 py-12">
+        <div className="w-full max-w-lg text-center">
           {isLoading || !aiScore ? (
             <div className="space-y-6">
               <div className="mx-auto flex h-20 w-20 items-center justify-center rounded-full bg-gradient-to-br from-[#7C3AED] to-[#3B82F6]">
                 <Sparkles className="h-10 w-10 animate-pulse text-white" />
               </div>
-              <div>
-                <h2 className="mb-2 text-2xl font-bold text-white">Your idea has been submitted to SPARK!</h2>
-                <p className="text-[#a1a1aa]">Our AI is analyzing your idea...</p>
-              </div>
+              <h2 className="text-2xl font-bold text-white">Submitting your idea...</h2>
+              <p className="text-[#a1a1aa]">AI is analyzing your idea</p>
               <div className="flex justify-center gap-1">
                 <span className="h-2 w-2 animate-bounce rounded-full bg-[#7C3AED] [animation-delay:-0.3s]"></span>
                 <span className="h-2 w-2 animate-bounce rounded-full bg-[#7C3AED] [animation-delay:-0.15s]"></span>
@@ -202,26 +264,46 @@ export default function SubmitPage() {
               </div>
             </div>
           ) : (
-            <div className="space-y-6">
+            <div className="space-y-5">
               <div className="mx-auto flex h-20 w-20 items-center justify-center rounded-full bg-gradient-to-br from-[#7C3AED] to-[#3B82F6]">
                 <Check className="h-10 w-10 text-white" />
               </div>
               <div>
-                <h2 className="mb-2 text-2xl font-bold text-white">AI Viability Analysis Complete</h2>
-                <p className="text-[#a1a1aa]">Here&apos;s what our AI thinks about your idea</p>
+                <h2 className="mb-2 text-2xl font-bold text-white">Idea Submitted!</h2>
+                <p className="text-[#a1a1aa]">Your idea is now live on SPARK</p>
               </div>
-              <div className="rounded-2xl border border-[#262626] bg-[#111111] p-6">
-                <div className="mb-4">
-                  <span className="text-sm text-[#a1a1aa]">Viability Score</span>
-                  <div className="flex items-baseline gap-1">
-                    <span className="text-5xl font-bold text-white">{aiScore}</span>
-                    <span className="text-xl text-[#71717a]">/10</span>
-                  </div>
+
+              {/* Visibility result */}
+              <div className={`flex items-center gap-3 rounded-xl border p-4 ${visibilityBg[formData.visibility]}`}>
+                <div className={`flex h-10 w-10 items-center justify-center rounded-xl bg-white/5`}>
+                  <VIcon className={`h-5 w-5 ${visibilityColor[formData.visibility]}`} />
+                </div>
+                <div className="text-left">
+                  <p className={`text-sm font-medium ${visibilityColor[formData.visibility]}`}>
+                    {formData.visibility === "public" && "Visible to everyone on SPARK"}
+                    {formData.visibility === "private" && "Private — only visible to you"}
+                    {formData.visibility === "community" && `Shared with: ${customCommunity || formData.allowedCommunity}`}
+                  </p>
+                  <p className="text-xs text-[#71717a]">
+                    {formData.visibility === "public" && "Your idea is publicly discoverable"}
+                    {formData.visibility === "private" && "Your idea is protected from idea theft"}
+                    {formData.visibility === "community" && "Only your selected community can see this"}
+                  </p>
+                </div>
+              </div>
+
+              {/* AI Score */}
+              <div className="rounded-2xl border border-[#262626] bg-[#111111] p-5">
+                <span className="text-sm text-[#a1a1aa]">AI Viability Score</span>
+                <div className="flex items-baseline gap-1 mb-3">
+                  <span className="text-4xl font-bold text-white">{aiScore}</span>
+                  <span className="text-lg text-[#71717a]">/10</span>
                 </div>
                 <div className="h-3 w-full overflow-hidden rounded-full bg-[#1a1a1a]">
                   <div className="h-full rounded-full bg-gradient-to-r from-[#7C3AED] to-[#3B82F6]" style={{ width: `${(aiScore / 10) * 100}%` }} />
                 </div>
               </div>
+
               {formData.hasPatent && formData.patentStatus && (
                 <div className="flex justify-center">
                   <Badge className="border-0 bg-[#F59E0B]/20 text-[#F59E0B] px-4 py-2">
@@ -230,6 +312,7 @@ export default function SubmitPage() {
                   </Badge>
                 </div>
               )}
+
               <div className="space-y-3 text-left">
                 {aiFeedback.map((feedback, index) => (
                   <div key={index} className="flex gap-3 rounded-xl border border-[#262626] bg-[#111111] p-4">
@@ -240,16 +323,14 @@ export default function SubmitPage() {
                   </div>
                 ))}
               </div>
-              <div className="flex gap-3 pt-4">
+
+              <div className="flex gap-3 pt-2">
                 <Link href="/ideas" className="flex-1">
                   <Button variant="outline" className="w-full border-[#262626] bg-transparent text-white hover:bg-[#1a1a1a]">
                     View All Ideas
                   </Button>
                 </Link>
-                <Button
-                  onClick={() => { setIsSubmitted(false); setAiScore(null); setAiFeedback([]); setFormData(initialFormData); setCurrentStep(1); setConfirmations({ original: false, guidelines: false, terms: false }); setUploadedFiles([]) }}
-                  className="flex-1 bg-gradient-to-r from-[#7C3AED] to-[#3B82F6] text-white hover:opacity-90 border-0"
-                >
+                <Button onClick={resetForm} className="flex-1 bg-gradient-to-r from-[#7C3AED] to-[#3B82F6] text-white hover:opacity-90 border-0">
                   Submit Another
                 </Button>
               </div>
@@ -296,25 +377,27 @@ export default function SubmitPage() {
             <div key={step.number} className="flex items-center">
               <div className="flex items-center gap-1 md:gap-2">
                 <div className={`flex h-8 w-8 md:h-10 md:w-10 items-center justify-center rounded-full text-xs md:text-sm font-medium transition-all ${currentStep >= step.number ? "bg-gradient-to-br from-[#7C3AED] to-[#3B82F6] text-white" : "bg-[#1a1a1a] text-[#71717a]"}`}>
-                  {currentStep > step.number ? <Check className="h-4 w-4 md:h-5 md:w-5" /> : step.number}
+                  {currentStep > step.number ? <Check className="h-4 w-4" /> : step.number}
                 </div>
                 <span className={`hidden text-xs md:text-sm font-medium lg:block ${currentStep >= step.number ? "text-white" : "text-[#71717a]"}`}>{step.label}</span>
               </div>
               {index < steps.length - 1 && (
-                <div className={`mx-1 md:mx-3 h-0.5 w-6 md:w-12 ${currentStep > step.number ? "bg-[#7C3AED]" : "bg-[#262626]"}`} />
+                <div className={`mx-1 md:mx-3 h-0.5 w-4 md:w-8 ${currentStep > step.number ? "bg-[#7C3AED]" : "bg-[#262626]"}`} />
               )}
             </div>
           ))}
         </div>
 
         <Card className="border-[#262626] bg-[#111111]">
+
+          {/* STEP 1 */}
           {currentStep === 1 && (
             <>
               <CardHeader><CardTitle className="text-white">Basic Information</CardTitle></CardHeader>
               <CardContent className="space-y-6">
                 <div className="space-y-2">
-                  <Label htmlFor="title" className="text-white">Idea Title</Label>
-                  <Input id="title" placeholder="e.g., AI Study Buddy" value={formData.title} onChange={(e) => updateForm("title", e.target.value)} className="h-12 border-[#262626] bg-[#1a1a1a] text-white placeholder:text-[#71717a] focus:border-[#7C3AED]" />
+                  <Label className="text-white">Idea Title</Label>
+                  <Input placeholder="e.g., AI Study Buddy" value={formData.title} onChange={(e) => updateForm("title", e.target.value)} className="h-12 border-[#262626] bg-[#1a1a1a] text-white placeholder:text-[#71717a] focus:border-[#7C3AED]" />
                 </div>
                 <div className="space-y-2">
                   <Label className="text-white">Category</Label>
@@ -328,13 +411,14 @@ export default function SubmitPage() {
                   </Select>
                 </div>
                 <div className="space-y-2">
-                  <Label htmlFor="tagline" className="text-white">One Line Pitch</Label>
-                  <Input id="tagline" placeholder="Describe your idea in one sentence" value={formData.tagline} onChange={(e) => updateForm("tagline", e.target.value)} className="h-12 border-[#262626] bg-[#1a1a1a] text-white placeholder:text-[#71717a] focus:border-[#7C3AED]" />
+                  <Label className="text-white">One Line Pitch</Label>
+                  <Input placeholder="Describe your idea in one sentence" value={formData.tagline} onChange={(e) => updateForm("tagline", e.target.value)} className="h-12 border-[#262626] bg-[#1a1a1a] text-white placeholder:text-[#71717a] focus:border-[#7C3AED]" />
                 </div>
               </CardContent>
             </>
           )}
 
+          {/* STEP 2 */}
           {currentStep === 2 && (
             <>
               <CardHeader><CardTitle className="text-white">Idea Details</CardTitle></CardHeader>
@@ -367,7 +451,68 @@ export default function SubmitPage() {
             </>
           )}
 
+          {/* STEP 3 — VISIBILITY */}
           {currentStep === 3 && (
+            <>
+              <CardHeader>
+                <CardTitle className="text-white flex items-center gap-2">
+                  <Eye className="h-5 w-5 text-[#7C3AED]" />
+                  Idea Visibility
+                </CardTitle>
+                <p className="text-sm text-[#a1a1aa]">Control who can see your idea to protect against idea theft.</p>
+              </CardHeader>
+              <CardContent className="space-y-4">
+                <VisibilityCard type="public" selected={formData.visibility === "public"} onClick={() => updateForm("visibility", "public")} />
+                <VisibilityCard type="private" selected={formData.visibility === "private"} onClick={() => updateForm("visibility", "private")} />
+                <VisibilityCard type="community" selected={formData.visibility === "community"} onClick={() => updateForm("visibility", "community")} />
+
+                {formData.visibility === "community" && (
+                  <div className="rounded-xl border border-[#7C3AED]/30 bg-[#7C3AED]/5 p-4 space-y-4">
+                    <p className="text-sm font-medium text-white flex items-center gap-2">
+                      <Users className="h-4 w-4 text-[#7C3AED]" />
+                      Select your community
+                    </p>
+                    <div className="grid grid-cols-2 gap-2">
+                      {communities.map((community) => (
+                        <button
+                          key={community}
+                          onClick={() => { updateForm("allowedCommunity", community); setCustomCommunity("") }}
+                          className={`rounded-lg border px-3 py-2 text-left text-xs transition-all ${
+                            formData.allowedCommunity === community
+                              ? "border-[#7C3AED] bg-[#7C3AED]/20 text-white"
+                              : "border-[#262626] bg-[#0a0a0a] text-[#71717a] hover:border-[#7C3AED]/50 hover:text-white"
+                          }`}
+                        >
+                          {formData.allowedCommunity === community && <Check className="inline h-3 w-3 mr-1" />}
+                          {community}
+                        </button>
+                      ))}
+                    </div>
+                    <div className="space-y-2">
+                      <Label className="text-sm text-[#a1a1aa]">Or enter custom community name</Label>
+                      <Input
+                        placeholder="e.g., My Startup Team, Research Lab B4"
+                        value={customCommunity}
+                        onChange={(e) => { setCustomCommunity(e.target.value); if (e.target.value) updateForm("allowedCommunity", "") }}
+                        className="h-10 border-[#262626] bg-[#0a0a0a] text-white placeholder:text-[#71717a] focus:border-[#7C3AED]"
+                      />
+                    </div>
+                    {(formData.allowedCommunity || customCommunity) && (
+                      <div className="flex items-center gap-2 rounded-lg bg-[#7C3AED]/10 p-3">
+                        <Check className="h-4 w-4 text-[#7C3AED]" />
+                        <p className="text-xs text-[#7C3AED]">
+                          Only <strong>{customCommunity || formData.allowedCommunity}</strong> members will see this idea
+                        </p>
+                      </div>
+                    )}
+                  </div>
+                )}
+              </CardContent>
+            </>
+          )}
+
+          {/* STEP 4 — Documents */}
+          {currentStep === 4 && (
             <>
               <CardHeader>
                 <CardTitle className="text-white">Supporting Documents</CardTitle>
@@ -457,7 +602,8 @@ export default function SubmitPage() {
             </>
           )}
 
-          {currentStep === 4 && (
+          {/* STEP 5 — Review */}
+          {currentStep === 5 && (
             <>
               <CardHeader><CardTitle className="text-white">Review & Submit</CardTitle></CardHeader>
               <CardContent className="space-y-6">
@@ -477,9 +623,25 @@ export default function SubmitPage() {
                     {formData.category && <Badge variant="outline" className={categoryColors[formData.category]}>{formData.category}</Badge>}
                   </div>
                   <p className="mb-2 text-sm font-medium text-[#7C3AED]">{formData.tagline || "Your one-line pitch"}</p>
-                  <p className="mb-4 text-sm text-[#a1a1aa]">{formData.description || "Your detailed description will appear here..."}</p>
+                  <p className="mb-4 text-sm text-[#a1a1aa]">{formData.description || "Your description..."}</p>
+
+                  {/* Visibility badge */}
+                  <div className="mb-3">
+                    {formData.visibility === "public" && (
+                      <Badge className="border-0 bg-[#3B82F6]/20 text-[#3B82F6]"><Globe className="mr-1 h-3 w-3" />Public</Badge>
+                    )}
+                    {formData.visibility === "private" && (
+                      <Badge className="border-0 bg-red-500/20 text-red-400"><Lock className="mr-1 h-3 w-3" />Private</Badge>
+                    )}
+                    {formData.visibility === "community" && (
+                      <Badge className="border-0 bg-[#7C3AED]/20 text-[#7C3AED]">
+                        <Users className="mr-1 h-3 w-3" />{customCommunity || formData.allowedCommunity}
+                      </Badge>
+                    )}
+                  </div>
+
                   {uploadedFiles.length > 0 && (
-                    <div className="mb-4 flex flex-wrap gap-2">
+                    <div className="mb-3 flex flex-wrap gap-2">
                       {uploadedFiles.map((file) => (
                         <Badge key={file.id} variant="outline" className="border-[#262626] text-[#a1a1aa]">
                           <FileText className="mr-1 h-3 w-3" />{file.name}
@@ -516,6 +678,7 @@ export default function SubmitPage() {
             </>
           )}
 
+          {/* Navigation */}
           <div className="flex items-center justify-between border-t border-[#262626] p-6">
             {currentStep > 1 ? (
               <Button variant="outline" onClick={() => setCurrentStep((p) => p - 1)} className="border-[#262626] bg-transparent text-white hover:bg-[#1a1a1a]">
@@ -523,16 +686,20 @@ export default function SubmitPage() {
               </Button>
             ) : <div />}
 
-            {currentStep < 4 ? (
+            {currentStep < 5 ? (
               <div className="flex gap-3">
-                {currentStep === 3 && (
-                  <Button variant="outline" onClick={() => setCurrentStep(4)} className="border-[#262626] bg-transparent text-[#a1a1aa] hover:bg-[#1a1a1a] hover:text-white">
+                {currentStep === 4 && (
+                  <Button variant="outline" onClick={() => setCurrentStep(5)} className="border-[#262626] bg-transparent text-[#a1a1aa] hover:text-white hover:bg-[#1a1a1a]">
                     Skip
                   </Button>
                 )}
                 <Button
                   onClick={() => setCurrentStep((p) => p + 1)}
-                  disabled={(currentStep === 1 && !canProceedStep1) || (currentStep === 2 && !canProceedStep2)}
+                  disabled={
+                    (currentStep === 1 && !canProceedStep1) ||
+                    (currentStep === 2 && !canProceedStep2) ||
+                    (currentStep === 3 && !canProceedStep3)
+                  }
                   className="bg-gradient-to-r from-[#7C3AED] to-[#3B82F6] text-white hover:opacity-90 disabled:opacity-50 border-0"
                 >
                   Next<ChevronRight className="ml-2 h-4 w-4" />

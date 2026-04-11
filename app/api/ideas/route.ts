@@ -19,12 +19,30 @@ function writeIdeas(data: object) {
   fs.writeFileSync(ideasPath, JSON.stringify(data, null, 2))
 }
 
-export async function GET() {
+export async function GET(request: Request) {
   try {
+    const { searchParams } = new URL(request.url)
+    const community = searchParams.get("community") || ""
+
     const { ideas } = readIdeas()
     const { comments, expertComments } = readComments()
 
-    const ideasWithComments = ideas.map((idea: { id: string }) => ({
+    // Filter by visibility
+    const visibleIdeas = ideas.filter((idea: {
+      visibility?: string
+      allowedCommunity?: string
+    }) => {
+      const vis = idea.visibility || "public"
+      if (vis === "public") return true
+      if (vis === "private") return false
+      if (vis === "community") {
+        if (!community) return false
+        return idea.allowedCommunity?.toLowerCase() === community.toLowerCase()
+      }
+      return true
+    })
+
+    const ideasWithComments = visibleIdeas.map((idea: { id: string }) => ({
       ...idea,
       comments: comments.filter((c: { ideaId: string }) => c.ideaId === idea.id),
       expertComments: expertComments.filter((e: { ideaId: string }) => e.ideaId === idea.id),
@@ -52,10 +70,12 @@ export async function POST(request: Request) {
       discussionCount: 0,
       hasUpvoted: false,
       createdAt: new Date().toISOString().split("T")[0],
-      tagline: body.tagline,
-      problem: body.problem,
-      audience: body.audience,
-      ideaStage: body.stage,
+      visibility: body.visibility || "public",
+      allowedCommunity: body.allowedCommunity || "",
+      tagline: body.tagline || "",
+      problem: body.problem || "",
+      audience: body.audience || "",
+      ideaStage: body.stage || "",
       hasPatent: body.hasPatent || false,
       patentNumber: body.patentNumber || "",
       patentStatus: body.patentStatus || "",

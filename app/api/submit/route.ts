@@ -5,7 +5,6 @@ import path from "path"
 const ideasPath = path.join(process.cwd(), "data", "ideas.json")
 
 function generateAIScore(title: string, description: string, problem: string): number {
-  // Simple scoring based on content length and keywords
   let score = 5.0
   if (title.length > 10) score += 0.5
   if (description.length > 100) score += 1.0
@@ -25,7 +24,7 @@ function generateAIFeedback(category: string, stage: string): string[] {
     ],
     Health: [
       "Healthcare solutions for students have strong institutional support potential",
-      "Ensure HIPAA/data privacy compliance from the beginning",
+      "Ensure data privacy compliance from the beginning",
       "Peer support features can significantly reduce CAC in college networks",
     ],
     FinTech: [
@@ -64,18 +63,20 @@ function generateAIFeedback(category: string, stage: string): string[] {
 export async function POST(request: Request) {
   try {
     const body = await request.json()
+
     const raw = fs.readFileSync(ideasPath, "utf-8")
-    const data = JSON.parse(raw)
+    const ideasData = JSON.parse(raw)
+    const ideaId = Date.now().toString()
 
     const newIdea = {
-      id: Date.now().toString(),
+      id: ideaId,
       title: body.title,
       description: body.description,
       category: body.category,
-      tagline: body.tagline,
-      problem: body.problem,
-      audience: body.audience,
-      ideaStage: body.stage,
+      tagline: body.tagline || "",
+      problem: body.problem || "",
+      audience: body.audience || "",
+      ideaStage: body.stage || "",
       studentName: "You",
       upvotes: 0,
       stage: "new",
@@ -86,13 +87,15 @@ export async function POST(request: Request) {
       patentStatus: body.patentStatus || "",
       documents: body.documents || [],
       createdAt: new Date().toISOString().split("T")[0],
+      visibility: body.visibility || "public",
+      allowedCommunity: body.allowedCommunity || "",
     }
 
-    data.ideas.push(newIdea)
-    fs.writeFileSync(ideasPath, JSON.stringify(data, null, 2))
+    ideasData.ideas.push(newIdea)
+    fs.writeFileSync(ideasPath, JSON.stringify(ideasData, null, 2))
 
-    const aiScore = generateAIScore(body.title, body.description, body.problem)
-    const aiFeedback = generateAIFeedback(body.category, body.stage)
+    const aiScore = generateAIScore(body.title, body.description || "", body.problem || "")
+    const aiFeedback = generateAIFeedback(body.category, body.stage || "idea")
 
     return NextResponse.json({
       success: true,
@@ -100,7 +103,8 @@ export async function POST(request: Request) {
       aiScore,
       aiFeedback,
     })
-  } catch {
+  } catch (err) {
+    console.error("Submit error:", err)
     return NextResponse.json({ error: "Failed to submit idea" }, { status: 500 })
   }
 }
